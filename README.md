@@ -267,6 +267,11 @@ All'avvio dell'applicazione, `DataInitializer` popola in modo idempotente il dat
 
 Case study tecnico e guida per sviluppatori (MkDocs Material) in `docs/`, pubblicati su GitHub Pages: https://xdelmo.github.io/backend-tesi/
 
+Sul blog del portfolio:
+
+- [Perché Spring Boot se conoscevo già TypeScript?](https://www.emanueledelmonte.it/it/blog/spring-boot-or-nestjs)
+- [Un’API Spring Boot che parla come json-server](https://www.emanueledelmonte.it/it/blog/json-server-to-spring-boot)
+
 ---
 
 ## 🛠️ Tech Stack
