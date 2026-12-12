@@ -1,12 +1,14 @@
 # Specifiche API: Gestione Utenti & Autenticazione (`/api/users`)
 
-Modulo per la gestione degli account operatore/amministratore e per la compatibilità con il meccanismo di login del frontend.
+Modulo per la gestione degli account operatore/amministratore. Il login è in [Autenticazione](auth.md).
+
+Le password sono salvate in BCrypt e il campo `password` è in sola scrittura: si invia in `POST` e `PATCH`, non compare mai nelle risposte.
 
 ---
 
 ## 1. `GET /api/users`
 
-Restituisce l'elenco paginato degli utenti oppure esegue la ricerca per credenziali per il login frontend.
+Restituisce l'elenco paginato degli utenti.
 
 ### Parametri di Query
 
@@ -14,8 +16,7 @@ Restituisce l'elenco paginato degli utenti oppure esegue la ricerca per credenzi
 |---|---|---|---|---|---|
 | `_page` | Query | `Integer` | No | `1` | Numero di pagina (1-indexed) |
 | `_limit` | Query | `Integer` | No | `10` | Numero massimo di elementi per pagina |
-| `email` | Query | `String` | No | - | Ricerca per email (usata da `AuthService.ts`) |
-| `password` | Query | `String` | No | - | Ricerca per password (usata da `AuthService.ts`) |
+| `email` | Query | `String` | No | - | Ricerca per email esatta |
 | `role` | Query | `String` | No | - | Filtro per ruolo (`admin`, `user`) |
 | `name_like` | Query | `String` | No | - | Filtro parziale sul nome dell'utente |
 
@@ -24,9 +25,11 @@ Restituisce l'elenco paginato degli utenti oppure esegue la ricerca per credenzi
 - `X-Total-Count: <total_elements>`
 - `Access-Control-Expose-Headers: X-Total-Count, Authorization`
 
-### Esempio Chiamata Login Frontend (`AuthService.login`)
+I parametri che iniziano con `password` vengono ignorati, così come `_sort=password`: la lista non si può filtrare né ordinare per hash.
+
+### Esempio cURL
 ```bash
-curl -i "http://localhost:8080/api/users?email=admin@demo.com&password=password"
+curl -i "http://localhost:8080/api/users?email=admin@demo.com"
 ```
 
 ### Risposta `200 OK`
@@ -35,7 +38,6 @@ curl -i "http://localhost:8080/api/users?email=admin@demo.com&password=password"
   {
     "id": 1,
     "email": "admin@demo.com",
-    "password": "password",
     "name": "Utente Admin",
     "role": "admin",
     "avatar": "https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png",

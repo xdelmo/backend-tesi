@@ -75,6 +75,7 @@ nav:
       - Seeding idempotente: architecture/data-seeding.md
       - Migrazioni dello schema: architecture/migrations.md
   - 📡 API Reference:
+      - Autenticazione: api/auth.md
       - Clienti: api/customers.md
       - Ordini: api/orders.md
       - Prodotti: api/products.md

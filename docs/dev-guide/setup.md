@@ -15,6 +15,7 @@
 | `SPRING_DATASOURCE_USERNAME` | `postgres` |
 | `SPRING_DATASOURCE_PASSWORD` | `admin` |
 | `PORT` | `8080` |
+| `APEXFLOW_JWT_SECRET` | nessuno: obbligatoria, almeno 32 byte (es. `openssl rand -base64 48`). I test usano un segreto fisso da `pom.xml` |
 
 Lo schema lo creano le migrazioni Flyway in `src/main/resources/db/migration/` (vedi [Migrazioni dello schema](../architecture/migrations.md)), e Hibernate lo valida soltanto (`ddl-auto=validate`); al primo avvio `DataInitializer` carica i dati demo da `src/main/resources/data/seed-db.json` solo nelle tabelle vuote.
 

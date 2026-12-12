@@ -58,7 +58,8 @@ Layered architecture under `com.apexflow`:
 ### 5. Dominio & Relazioni
 - Gli ID entità sono `String` (es. generati a 16 caratteri per `Customer`, prefissati `ORD-` per `Order`, `PROD-` per `Product`). Solo `User` e `OrderItem` usano ID numerici auto-incrementali `Long`.
 - `Customer`: include `subscriptionEndDate` (`LocalDate`) e `@Transient List<CustomerStats> customerStats` per embedding (`_embed=customerStats`).
-- `User`: include `@CreationTimestamp createdAt` e `@UpdateTimestamp updatedAt`.
+- `User`: include `@CreationTimestamp createdAt` e `@UpdateTimestamp updatedAt`. `password` è in BCrypt e `@JsonProperty(access = WRITE_ONLY)`: mai nelle risposte; `UserService` la codifica e normalizza l'email (trim + minuscole).
+- Login: `POST /api/auth/login` (`AuthController` → `AuthService`) restituisce `LoginResponse(token, expiresAt, user)`; JWT HS256 firmato con `apexflow.jwt.secret` (`APEXFLOW_JWT_SECRET`, obbligatoria, ≥ 32 byte; nei test arriva da surefire in `pom.xml`), claim `sub`=id, `email`, `role`.
 - `Order` e `OrderItem`: associazione bidirezionale JPA (Cascade `ALL`, `orphanRemoval = true`). `OrderItem.order` è annotato con `@JsonIgnore`, `@ToString.Exclude` e `@EqualsAndHashCode.Exclude` per evitare cicli di serializzazione e ricorsione. `Order` include anche `@Transient Customer customer` per espansione genitore (`_expand=customer`), risolto con singola query batch `findAllById` in `OrderService` per eliminare N+1 query.
 - Transazione creazione ordine: `OrderService.createOrder` salva l'ordine e se contiene prodotti di tipo abbonamento (*Mensile* o *Annuale*), estende atomicamente `subscriptionEndDate` del cliente, imposta lo stato ad `"Attivo"` e crea/aggiorna il record aggregato in `CustomerStats`.
 

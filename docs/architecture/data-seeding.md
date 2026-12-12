@@ -21,6 +21,8 @@ Contiene:
   - `admin@demo.com` / `password` (Ruolo `admin`)
   - `user@demo.com` / `password` (Ruolo `user`)
 
+  Nel JSON le password sono in chiaro; `DataInitializer` le codifica in BCrypt prima di salvarle.
+
 ---
 
 ## 2. Meccanismo di Inizializzazione (`DataInitializer`)

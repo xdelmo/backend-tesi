@@ -38,12 +38,18 @@ public class UserControllerTest {
     }
 
     @Test
-    void testAuthLoginCompatibilityQuery() throws Exception {
-        mockMvc.perform(get("/api/users?email=admin@demo.com&password=password"))
+    void listaUtentiNonEsponeLaPassword() throws Exception {
+        mockMvc.perform(get("/api/users"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("X-Total-Count", "1"))
                 .andExpect(jsonPath("$[0].email").value("admin@demo.com"))
-                .andExpect(jsonPath("$[0].name").value("Admin User"));
+                .andExpect(jsonPath("$[0].password").doesNotExist());
+    }
+
+    @Test
+    void filtroPerPasswordIgnorato() throws Exception {
+        mockMvc.perform(get("/api/users?password=sbagliata"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "1"));
     }
 
     @Test

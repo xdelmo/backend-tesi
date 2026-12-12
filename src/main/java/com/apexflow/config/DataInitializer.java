@@ -18,6 +18,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -36,6 +37,7 @@ public class DataInitializer {
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
     private final ObjectMapper objectMapper;
+    private final PasswordEncoder passwordEncoder;
 
     public DataInitializer(
             CustomerRepository customerRepository,
@@ -43,13 +45,15 @@ public class DataInitializer {
             CustomerStatsRepository customerStatsRepository,
             ProductRepository productRepository,
             OrderRepository orderRepository,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            PasswordEncoder passwordEncoder) {
         this.customerRepository = customerRepository;
         this.userRepository = userRepository;
         this.customerStatsRepository = customerStatsRepository;
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
         this.objectMapper = objectMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Bean
@@ -74,6 +78,7 @@ public class DataInitializer {
                 List<User> users = objectMapper.convertValue(root.get("users"), new TypeReference<List<User>>() {});
                 for (User user : users) {
                     user.setId(null);
+                    if (user.getPassword() != null) user.setPassword(passwordEncoder.encode(user.getPassword()));
                 }
                 userRepository.saveAll(users);
                 log.info("Successfully seeded {} users.", users.size());

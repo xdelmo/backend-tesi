@@ -151,6 +151,7 @@ Gestione degli account utente e dei relativi ruoli di accesso alla dashboard.
 
 | Metodo | URI | Status Successo | Descrizione |
 |---|---|---|---|
+| `POST` | `/api/auth/login` | `200 OK` / `401` | Login con email e password, restituisce JWT HS256 (2 ore), scadenza e utente. |
 | `GET` | `/api/users` | `200 OK` | Elenco utenti paginato con supporto filtri `role`, `email_like`, `name_like`. |
 | `GET` | `/api/users/{id}` | `200 OK` / `404` | Dettaglio utente per ID numerico progressivo (`Long`). |
 | `POST` | `/api/users` | `201 CREATED` | Registrazione nuovo utente con timestamp automatico `createdAt`. |
@@ -162,7 +163,7 @@ Gestione degli account utente e dei relativi ruoli di accesso alla dashboard.
 {
   "name": "Giulia Bianchi",
   "email": "giulia.bianchi@apexflow.io",
-  "password": "hashed_password",
+  "password": "password-in-chiaro-salvata-in-bcrypt",
   "role": "ADMIN",
   "avatar": "assets/avatars/avatar-2.png"
 }
@@ -314,8 +315,10 @@ src/main/java/com/apexflow/
 
 ### 2. Avvia il server backend:
 ```bash
+export APEXFLOW_JWT_SECRET="$(openssl rand -base64 48)"
 ./mvnw spring-boot:run
 ```
+`APEXFLOW_JWT_SECRET` è obbligatoria (almeno 32 byte): senza, l'avvio fallisce. I test usano un segreto fisso impostato in `pom.xml`.
 L'API REST sarà accessibile su `http://localhost:8080/api` (e `http://localhost:8080/` per l'health check).
 
 ### 3. Collega il Frontend Angular (`dashboard-tesi`):
