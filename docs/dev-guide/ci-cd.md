@@ -22,8 +22,15 @@ Lo stage di build ha il JDK, quello finale solo il JRE: l'immagine pubblicata è
 
 Il database e la porta arrivano dalle variabili `SPRING_DATASOURCE_*` e `PORT` configurate su Render.
 
-!!! warning "Nessun gate di test"
-    Il repository non ha una CI che lancia `./mvnw test`: i test vanno eseguiti in locale prima del push su `main`.
+## CI di verifica
+
+`.github/workflows/ci.yml` parte su ogni pull request, su ogni push su `main` e a mano (`workflow_dispatch`):
+
+- `changes` classifica i file toccati: se sono solo docs (`docs/`, `mkdocs.yml`, file `.md` alla radice) i test vengono saltati. Se l'elenco è vuoto o non si può calcolare, si verifica tutto.
+- `test` avvia un service `postgres:16` e lancia `./mvnw -B verify` con Temurin 21 e cache Maven.
+- `ci-ok` è il check obbligatorio su `main`: fallisce solo se un job è `failure` o `cancelled`, non se è `skipped`.
+
+`concurrency` con `cancel-in-progress` annulla le esecuzioni vecchie dello stesso branch.
 
 ## Questo sito su GitHub Pages
 
