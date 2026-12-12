@@ -48,6 +48,9 @@ public class UserService {
 
     @Transactional
     public User createUser(User user) {
+        user.setId(null);
+        user.setCreatedAt(null);
+        user.setUpdatedAt(null);
         user.setEmail(normalizzaEmail(user.getEmail()));
         if (user.getPassword() != null) user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);

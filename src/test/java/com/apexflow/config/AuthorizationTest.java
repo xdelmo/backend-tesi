@@ -181,4 +181,17 @@ class AuthorizationTest {
         mockMvc.perform(get("/api/customers").with(utente(marioId))).andExpect(status().isOk());
         mockMvc.perform(get("/api/products").with(utente(marioId))).andExpect(status().isOk());
     }
+
+    @Test
+    void creazioneConIdEsistenteNonSovrascriveIlDemo() throws Exception {
+        mockMvc.perform(post("/api/users").with(admin(adminDemoId))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"id\":" + adminDemoId + ",\"email\":\"intruso@esempio.it\",\"password\":\"segreta1\",\"name\":\"X\",\"role\":\"user\"}"))
+                .andExpect(status().isCreated());
+
+        User demo = userRepository.findById(adminDemoId).orElseThrow();
+        assertThat(demo.getEmail()).isEqualTo("admin@demo.com");
+        assertThat(demo.getRole()).isEqualTo("admin");
+        assertThat(userRepository.findByEmailIgnoreCase("intruso@esempio.it")).isPresent();
+    }
 }

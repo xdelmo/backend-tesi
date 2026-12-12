@@ -20,6 +20,8 @@ Regole aggiuntive applicate da `UserService`, con risposta `403`:
 - solo un `admin` può cambiare il campo `role`, anche del proprio profilo: un `user` che invia `{"role":"admin"}` riceve `403` e il ruolo resta com'era;
 - gli account demo (`apexflow.demo.protected-emails`, di default `admin@demo.com` e `user@demo.com`) non si possono eliminare, e nessuno può cambiarne ruolo, email o password. Il nome e l'avatar restano modificabili. Così chi prova la demo non può chiudere fuori i visitatori successivi.
 
+In `POST` gli eventuali `id`, `createdAt` e `updatedAt` del corpo vengono ignorati: si crea sempre un utente nuovo.
+
 Un'email già registrata (il confronto ignora maiuscole e spazi) restituisce `409 Conflict`, sia in `POST` sia in `PATCH`.
 
 

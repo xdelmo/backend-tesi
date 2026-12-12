@@ -22,6 +22,14 @@ Migrating schema "public" to version "2 - password bcrypt"
 
 Per questo il vincolo unico sull'email sta in `V2` e non in `V1`: su un database esistente `V1` non viene eseguita.
 
+`FlywayBaselineTest` riproduce questo caso: crea un database separato con lo schema di `V1`, senza storia Flyway e con una password in chiaro, poi esegue Flyway con la baseline e verifica la storia `1` (BASELINE) e `2`, l'hash BCrypt, l'email normalizzata e il vincolo `uk_users_email`.
+
+Prima del primo deploy conviene cercare le email che diventano duplicate dopo la normalizzazione, perché `V2` fallirebbe e bloccherebbe l'avvio:
+
+```sql
+select lower(trim(email)), count(*) from users group by 1 having count(*) > 1;
+```
+
 Un database vuoto (sviluppo locale, CI) esegue invece `V1` e `V2` in ordine.
 
 ## Aggiungere una migrazione
