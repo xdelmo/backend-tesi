@@ -2,6 +2,8 @@
 
 Documentazione del meccanismo di popolamento iniziale e ripristino del database per l'ambiente di sviluppo e produzione su Render.
 
+Il seeding parte dopo le migrazioni Flyway: trova le tabelle già create (vedi [Migrazioni dello schema](migrations.md)) e riempie solo quelle vuote.
+
 ---
 
 ## 1. Origine dei Dati e Sincronizzazione con il Frontend

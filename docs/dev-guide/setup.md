@@ -16,7 +16,7 @@
 | `SPRING_DATASOURCE_PASSWORD` | `admin` |
 | `PORT` | `8080` |
 
-Lo schema lo crea Hibernate (`spring.jpa.hibernate.ddl-auto=update`); al primo avvio `DataInitializer` carica i dati demo da `src/main/resources/data/seed-db.json` solo nelle tabelle vuote.
+Lo schema lo creano le migrazioni Flyway in `src/main/resources/db/migration/` (vedi [Migrazioni dello schema](../architecture/migrations.md)), e Hibernate lo valida soltanto (`ddl-auto=validate`); al primo avvio `DataInitializer` carica i dati demo da `src/main/resources/data/seed-db.json` solo nelle tabelle vuote.
 
 ## Comandi
 

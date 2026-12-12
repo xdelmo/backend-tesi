@@ -22,6 +22,7 @@ Defaults in `application.properties`:
 - `spring.datasource.password=${SPRING_DATASOURCE_PASSWORD:admin}`
 - `server.port=${PORT:8080}`
 - `spring.mvc.problemdetails.enabled=true`
+- `spring.jpa.hibernate.ddl-auto=validate`: lo schema lo creano le migrazioni Flyway in `src/main/resources/db/migration/` (baseline alla versione 1 sui DB già esistenti). Ogni modifica a un'entità richiede una nuova migrazione `V<n>__*.sql`.
 
 ## Architecture & Conventions (Conforme a `springboot-patterns`)
 

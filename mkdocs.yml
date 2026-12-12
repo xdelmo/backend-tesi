@@ -73,6 +73,7 @@ nav:
       - Gestione errori (RFC 7807): deep-dives/error-handling.md
       - Modelli dati: architecture/data-models.md
       - Seeding idempotente: architecture/data-seeding.md
+      - Migrazioni dello schema: architecture/migrations.md
   - 📡 API Reference:
       - Clienti: api/customers.md
       - Ordini: api/orders.md

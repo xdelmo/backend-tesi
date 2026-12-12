@@ -280,6 +280,7 @@ Sul blog del portfolio:
 - **Framework:** [Spring Boot 4.0.1](https://spring.io/projects/spring-boot)
 - **Database:** [PostgreSQL](https://www.postgresql.org/)
 - **ORM / Persistenza:** Hibernate 6 / Spring Data JPA (Criteria API & Specification)
+- **Schema:** migrazioni Flyway in `src/main/resources/db/migration/`, Hibernate in `ddl-auto=validate`
 - **Error Handling:** RFC 7807 Problem Details (`@RestControllerAdvice`)
 - **Logging:** SLF4J / Logback strutturato
 - **Build Tool:** Apache Maven Wrapper (`./mvnw`)
