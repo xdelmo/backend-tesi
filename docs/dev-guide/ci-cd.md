@@ -20,7 +20,7 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 
 Lo stage di build ha il JDK, quello finale solo il JRE: l'immagine pubblicata è più piccola. I test sono saltati (`-DskipTests`) perché nell'ambiente di build di Render non c'è PostgreSQL.
 
-Il database e la porta arrivano dalle variabili `SPRING_DATASOURCE_*` e `PORT` configurate su Render.
+Il database e la porta arrivano dalle variabili `SPRING_DATASOURCE_*` e `PORT` configurate su Render. Servono anche `APEXFLOW_JWT_SECRET` (obbligatoria, almeno 32 byte: senza, l'avvio fallisce) e `APEXFLOW_CORS_ORIGINS` con l'origine del frontend.
 
 ## CI di verifica
 

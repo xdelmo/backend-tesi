@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -15,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(roles = "ADMIN")
 public class UserControllerTest {
 
     @Autowired
@@ -29,7 +31,7 @@ public class UserControllerTest {
     void setup() {
         userRepository.deleteAll();
         User u = new User();
-        u.setEmail("admin@demo.com");
+        u.setEmail("admin@esempio.it");
         u.setPassword("password");
         u.setName("Admin User");
         u.setRole("admin");
@@ -41,7 +43,7 @@ public class UserControllerTest {
     void listaUtentiNonEsponeLaPassword() throws Exception {
         mockMvc.perform(get("/api/users"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].email").value("admin@demo.com"))
+                .andExpect(jsonPath("$[0].email").value("admin@esempio.it"))
                 .andExpect(jsonPath("$[0].password").doesNotExist());
     }
 
@@ -64,11 +66,19 @@ public class UserControllerTest {
     }
 
     @Test
+    void emailGiaRegistrataRisponde409() throws Exception {
+        mockMvc.perform(post("/api/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\" Admin@Esempio.it \",\"password\":\"pwd\",\"name\":\"Doppione\",\"role\":\"user\"}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void testGetUserById_Success() throws Exception {
         mockMvc.perform(get("/api/users/" + testUserId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(testUserId))
-                .andExpect(jsonPath("$.email").value("admin@demo.com"))
+                .andExpect(jsonPath("$.email").value("admin@esempio.it"))
                 .andExpect(jsonPath("$.name").value("Admin User"));
     }
 
@@ -86,7 +96,7 @@ public class UserControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Updated Admin"))
                 .andExpect(jsonPath("$.role").value("superadmin"))
-                .andExpect(jsonPath("$.email").value("admin@demo.com"));
+                .andExpect(jsonPath("$.email").value("admin@esempio.it"));
     }
 
     @Test
@@ -119,7 +129,7 @@ public class UserControllerTest {
         mockMvc.perform(get("/api/users?role=admin"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("X-Total-Count", "1"))
-                .andExpect(jsonPath("$[0].email").value("admin@demo.com"));
+                .andExpect(jsonPath("$[0].email").value("admin@esempio.it"));
 
         // Pagination
         mockMvc.perform(get("/api/users?_page=1&_limit=10"))

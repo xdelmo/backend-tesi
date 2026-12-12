@@ -244,10 +244,12 @@ Per garantire l'allineamento automatico degli abbonamenti SaaS:
 
 ## 🛡️ Sicurezza, CORS e Middleware
 
-- **CORS Globale**: Configurato in `SecurityConfig` per accettare chiamate da qualsiasi origine (`allowedOriginPatterns: *`), incluso il frontend Angular, abilitando i metodi HTTP `GET, POST, PUT, PATCH, DELETE, OPTIONS`.
+- **Autenticazione JWT**: `POST /api/auth/login` restituisce un JWT HS256; ogni altra rotta lo verifica (OAuth2 Resource Server, sessione `STATELESS`). Password in BCrypt.
+- **Ruoli applicati dal server**: lista, creazione e cancellazione utenti solo per `admin`; profilo leggibile e modificabile dal proprietario o da un `admin`; solo un `admin` cambia i ruoli. Gli account demo `admin@demo.com` e `user@demo.com` non si possono eliminare né privare di ruolo, email o password.
+- **CORS**: origini consentite da `APEXFLOW_CORS_ORIGINS` (default `http://localhost:4200`), metodi `GET, POST, PUT, PATCH, DELETE, OPTIONS`.
 - **Exposed Headers**: `X-Total-Count` e `Authorization` sono espressamente esposti per consentire la lettura del conteggio totale dei record e la corretta visualizzazione della paginazione lato PrimeNG.
 - **RequestLoggingFilter**: Filtro HTTP (`OncePerRequestFilter`) che registra tramite log strutturato SLF4J la metrica di latenza (`durationMs`), il metodo HTTP, l'URI e il codice HTTP di risposta per ogni singola invocazione.
-- **Protezione CSRF**: Disabilitata per endpoint stateless compatibili con comunicazioni REST standard.
+- **Protezione CSRF**: Disabilitata perché il token viaggia nell'header `Authorization` e non in un cookie.
 
 ---
 
@@ -294,7 +296,7 @@ Sul blog del portfolio:
 ```text
 src/main/java/com/apexflow/
 ├── ApexFlowApplication.java   # Entry point con @EnableScheduling
-├── config/                    # SecurityConfig (CORS, permitAll), RequestLoggingFilter, DataInitializer
+├── config/                    # SecurityConfig (JWT, ruoli, CORS), JwtConfig, RequestLoggingFilter, DataInitializer
 ├── controller/                # CustomerController, OrderController, ProductController, UserController, CustomerStatsController, HomeController
 ├── exception/                 # GlobalExceptionHandler (@RestControllerAdvice), ApiError (record DTO)
 ├── model/                     # Customer, Order, OrderItem, Product, User, CustomerStats

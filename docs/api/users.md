@@ -4,6 +4,25 @@ Modulo per la gestione degli account operatore/amministratore. Il login è in [A
 
 Le password sono salvate in BCrypt e il campo `password` è in sola scrittura: si invia in `POST` e `PATCH`, non compare mai nelle risposte.
 
+## Permessi
+
+Ogni chiamata porta `Authorization: Bearer <token>`. Il ruolo viene dal claim `role` del token, non da ciò che il client dichiara.
+
+| Rotta | Chi può |
+|---|---|
+| `POST /api/auth/login`, `GET /`, `OPTIONS /**` | Tutti, senza token |
+| `GET /api/users`, `POST /api/users`, `DELETE /api/users/{id}` | Solo `admin` |
+| `GET /api/users/{id}`, `PATCH /api/users/{id}` | `admin`, oppure l'utente stesso (`sub` del token uguale a `{id}`) |
+| Ogni altra rotta (`/api/customers`, `/api/orders`, `/api/products`, `/api/customerStats`, ...) | Qualsiasi utente con token valido |
+
+Regole aggiuntive applicate da `UserService`, con risposta `403`:
+
+- solo un `admin` può cambiare il campo `role`, anche del proprio profilo: un `user` che invia `{"role":"admin"}` riceve `403` e il ruolo resta com'era;
+- gli account demo (`apexflow.demo.protected-emails`, di default `admin@demo.com` e `user@demo.com`) non si possono eliminare, e nessuno può cambiarne ruolo, email o password. Il nome e l'avatar restano modificabili. Così chi prova la demo non può chiudere fuori i visitatori successivi.
+
+Un'email già registrata (il confronto ignora maiuscole e spazi) restituisce `409 Conflict`, sia in `POST` sia in `PATCH`.
+
+
 ---
 
 ## 1. `GET /api/users`

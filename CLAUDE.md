@@ -64,7 +64,9 @@ Layered architecture under `com.apexflow`:
 - Transazione creazione ordine: `OrderService.createOrder` salva l'ordine e se contiene prodotti di tipo abbonamento (*Mensile* o *Annuale*), estende atomicamente `subscriptionEndDate` del cliente, imposta lo stato ad `"Attivo"` e crea/aggiorna il record aggregato in `CustomerStats`.
 
 ### 6. Sicurezza, CORS e Middleware
-- `SecurityConfig`: CSRF disabilitato, endpoint `/api/**` accessibili per compatibilità con il token frontend. CORS configurato globalmente esponendo `X-Total-Count` e `Authorization`.
+- `SecurityConfig`: OAuth2 Resource Server con JWT HS256, sessione `STATELESS`, claim `role` → `ROLE_ADMIN`/`ROLE_USER`, `@EnableMethodSecurity`. Pubblici solo `POST /api/auth/login`, `GET /`, `OPTIONS /**`, `/error`. `GET`/`POST /api/users` e `DELETE /api/users/{id}` solo `ADMIN`; `GET`/`PATCH /api/users/{id}` con `@PreAuthorize` proprietario o `ADMIN`; il resto autenticato. CSRF disabilitato (token in header). CORS da `apexflow.cors.allowed-origins` (`APEXFLOW_CORS_ORIGINS`), espone `X-Total-Count` e `Authorization`.
+- `UserService`: `OperazioneVietataException` (403) se un non-admin cambia `role` o se si cambia role/email/password o si elimina un account demo (`apexflow.demo.protected-emails`). Email duplicata → `DataIntegrityViolationException` → 409.
+- Test: i controller test esistenti usano `@WithMockUser(roles = "ADMIN")` a livello di classe; i permessi si provano in `AuthorizationTest` con `jwt()` e con token veri (scaduto, firmato male).
 - `RequestLoggingFilter`: `OncePerRequestFilter` per il tracciamento strutturato con SLF4J della latenza (`durationMs`), metodo, URI e codice HTTP di risposta.
 
 ## Deployment
