@@ -20,10 +20,17 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 
 Lo stage di build ha il JDK, quello finale solo il JRE: l'immagine pubblicata è più piccola. I test sono saltati (`-DskipTests`) perché nell'ambiente di build di Render non c'è PostgreSQL.
 
-Il database e la porta arrivano dalle variabili `SPRING_DATASOURCE_*` e `PORT` configurate su Render.
+Il database e la porta arrivano dalle variabili `SPRING_DATASOURCE_*` e `PORT` configurate su Render. Servono anche `APEXFLOW_JWT_SECRET` (obbligatoria, almeno 32 byte: senza, l'avvio fallisce) e `APEXFLOW_CORS_ORIGINS` con l'origine del frontend.
 
-!!! warning "Nessun gate di test"
-    Il repository non ha una CI che lancia `./mvnw test`: i test vanno eseguiti in locale prima del push su `main`.
+## CI di verifica
+
+`.github/workflows/ci.yml` parte su ogni pull request, su ogni push su `main` e a mano (`workflow_dispatch`):
+
+- `changes` classifica i file toccati: se sono solo docs (`docs/`, `mkdocs.yml`, file `.md` alla radice) i test vengono saltati. Se l'elenco è vuoto o non si può calcolare, si verifica tutto.
+- `test` avvia un service `postgres:16` e lancia `./mvnw -B verify` con Temurin 21 e cache Maven.
+- `ci-ok` è il check obbligatorio su `main`: fallisce solo se un job è `failure` o `cancelled`, non se è `skipped`.
+
+`concurrency` con `cancel-in-progress` annulla le esecuzioni vecchie dello stesso branch.
 
 ## Questo sito su GitHub Pages
 

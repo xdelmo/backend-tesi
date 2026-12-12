@@ -36,3 +36,5 @@ build/
 # serena (MCP rimosso)
 .serena/
 site/
+
+.claude/worktrees/

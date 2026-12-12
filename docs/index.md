@@ -36,7 +36,7 @@ sequenceDiagram
 |---|---|
 | Linguaggio | Java 21 |
 | Framework | Spring Boot 4.0.1 (Web MVC, Data JPA, Security, Actuator) |
-| Database | PostgreSQL, schema gestito da Hibernate (`ddl-auto=update`) |
+| Database | PostgreSQL, schema versionato con Flyway, validato da Hibernate (`ddl-auto=validate`) |
 | Query dinamiche | Spring Data JPA `Specification` (Criteria API) |
 | Errori | `@RestControllerAdvice` + record `ApiError`, Problem Details abilitati |
 | Build | Maven Wrapper (`./mvnw`) |

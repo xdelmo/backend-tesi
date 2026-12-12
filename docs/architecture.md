@@ -5,7 +5,7 @@ Architettura a layer sotto `com.apexflow`: `controller` → `service` → `repos
 ```mermaid
 flowchart LR
     UI[Dashboard Angular<br/>PrimeNG] -->|HTTP /api/*| F[RequestLoggingFilter]
-    F --> SEC[SecurityConfig<br/>CORS, permitAll]
+    F --> SEC[SecurityConfig<br/>JWT, ruoli, CORS]
     SEC --> CTRL[Controller]
     CTRL --> SVC[Service]
     SVC --> QFP[QueryFilterParser]
@@ -25,14 +25,14 @@ flowchart LR
 | `repository` | `JpaRepository` + `JpaSpecificationExecutor` per i filtri dinamici. |
 | `model` | Entità JPA: `Customer`, `Order`, `OrderItem`, `Product`, `User`, `CustomerStats`. |
 | `util` | `QueryFilterParser`: parametri HTTP → `Pageable` e `Specification`. |
-| `config` | `SecurityConfig`, `RequestLoggingFilter`, `DataInitializer`. |
+| `config` | `SecurityConfig`, `JwtConfig`, `RequestLoggingFilter`, `DataInitializer`. |
 | `scheduler` | `SubscriptionScheduler`: scadenza notturna degli abbonamenti. |
 | `exception` | `GlobalExceptionHandler` e il record `ApiError`. |
 
 ## Middleware
 
-- **CORS** (`SecurityConfig`): origini `*`, metodi `GET, POST, PUT, PATCH, DELETE, OPTIONS`, header esposti `X-Total-Count` e `Authorization`, così PrimeNG legge il totale per la paginazione.
-- **Sicurezza**: CSRF disabilitato e `anyRequest().permitAll()`. Il token che la dashboard invia non viene verificato dal backend.
+- **CORS** (`SecurityConfig`): origini da `APEXFLOW_CORS_ORIGINS` (default `http://localhost:4200`), metodi `GET, POST, PUT, PATCH, DELETE, OPTIONS`, header esposti `X-Total-Count` e `Authorization`, così PrimeNG legge il totale per la paginazione.
+- **Sicurezza**: OAuth2 Resource Server che verifica il JWT HS256 a ogni richiesta, sessione `STATELESS`, ruoli dal claim `role` (`ROLE_ADMIN`, `ROLE_USER`), `@PreAuthorize` sui profili utente. CSRF resta disabilitato perché il token viaggia nell'header `Authorization`, non in un cookie. Permessi in [Utenti](api/users.md#permessi).
 - **Logging** (`RequestLoggingFilter`): una riga per richiesta.
 
 ```java
@@ -41,5 +41,5 @@ log.info("req method={} uri={} status={} durationMs={}",
         request.getMethod(), request.getRequestURI(), response.getStatus(), duration);
 ```
 
-!!! warning "Limite noto"
-    Con `permitAll()` e CORS aperto a qualsiasi origine, l'API è pubblica. Va bene per una demo di tesi, non per dati reali: lì servirebbe la validazione del token (es. Spring Security Resource Server) e una lista di origini consentite.
+!!! note "Limite noto"
+    Il token dura 2 ore e non si può revocare prima della scadenza: non c'è refresh token né lista di revoca. Per una demo basta; con utenti reali servirebbero token brevi più refresh token.

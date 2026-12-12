@@ -151,6 +151,7 @@ Gestione degli account utente e dei relativi ruoli di accesso alla dashboard.
 
 | Metodo | URI | Status Successo | Descrizione |
 |---|---|---|---|
+| `POST` | `/api/auth/login` | `200 OK` / `401` | Login con email e password, restituisce JWT HS256 (2 ore), scadenza e utente. |
 | `GET` | `/api/users` | `200 OK` | Elenco utenti paginato con supporto filtri `role`, `email_like`, `name_like`. |
 | `GET` | `/api/users/{id}` | `200 OK` / `404` | Dettaglio utente per ID numerico progressivo (`Long`). |
 | `POST` | `/api/users` | `201 CREATED` | Registrazione nuovo utente con timestamp automatico `createdAt`. |
@@ -162,7 +163,7 @@ Gestione degli account utente e dei relativi ruoli di accesso alla dashboard.
 {
   "name": "Giulia Bianchi",
   "email": "giulia.bianchi@apexflow.io",
-  "password": "hashed_password",
+  "password": "password-in-chiaro-salvata-in-bcrypt",
   "role": "ADMIN",
   "avatar": "assets/avatars/avatar-2.png"
 }
@@ -243,10 +244,12 @@ Per garantire l'allineamento automatico degli abbonamenti SaaS:
 
 ## 🛡️ Sicurezza, CORS e Middleware
 
-- **CORS Globale**: Configurato in `SecurityConfig` per accettare chiamate da qualsiasi origine (`allowedOriginPatterns: *`), incluso il frontend Angular, abilitando i metodi HTTP `GET, POST, PUT, PATCH, DELETE, OPTIONS`.
+- **Autenticazione JWT**: `POST /api/auth/login` restituisce un JWT HS256; ogni altra rotta lo verifica (OAuth2 Resource Server, sessione `STATELESS`). Password in BCrypt.
+- **Ruoli applicati dal server**: lista, creazione e cancellazione utenti solo per `admin`; profilo leggibile e modificabile dal proprietario o da un `admin`; solo un `admin` cambia i ruoli. Gli account demo `admin@demo.com` e `user@demo.com` non si possono eliminare né privare di ruolo, email o password.
+- **CORS**: origini consentite da `APEXFLOW_CORS_ORIGINS` (default `http://localhost:4200`), metodi `GET, POST, PUT, PATCH, DELETE, OPTIONS`.
 - **Exposed Headers**: `X-Total-Count` e `Authorization` sono espressamente esposti per consentire la lettura del conteggio totale dei record e la corretta visualizzazione della paginazione lato PrimeNG.
 - **RequestLoggingFilter**: Filtro HTTP (`OncePerRequestFilter`) che registra tramite log strutturato SLF4J la metrica di latenza (`durationMs`), il metodo HTTP, l'URI e il codice HTTP di risposta per ogni singola invocazione.
-- **Protezione CSRF**: Disabilitata per endpoint stateless compatibili con comunicazioni REST standard.
+- **Protezione CSRF**: Disabilitata perché il token viaggia nell'header `Authorization` e non in un cookie.
 
 ---
 
@@ -280,6 +283,7 @@ Sul blog del portfolio:
 - **Framework:** [Spring Boot 4.0.1](https://spring.io/projects/spring-boot)
 - **Database:** [PostgreSQL](https://www.postgresql.org/)
 - **ORM / Persistenza:** Hibernate 6 / Spring Data JPA (Criteria API & Specification)
+- **Schema:** migrazioni Flyway in `src/main/resources/db/migration/`, Hibernate in `ddl-auto=validate`
 - **Error Handling:** RFC 7807 Problem Details (`@RestControllerAdvice`)
 - **Logging:** SLF4J / Logback strutturato
 - **Build Tool:** Apache Maven Wrapper (`./mvnw`)
@@ -292,7 +296,7 @@ Sul blog del portfolio:
 ```text
 src/main/java/com/apexflow/
 ├── ApexFlowApplication.java   # Entry point con @EnableScheduling
-├── config/                    # SecurityConfig (CORS, permitAll), RequestLoggingFilter, DataInitializer
+├── config/                    # SecurityConfig (JWT, ruoli, CORS), JwtConfig, RequestLoggingFilter, DataInitializer
 ├── controller/                # CustomerController, OrderController, ProductController, UserController, CustomerStatsController, HomeController
 ├── exception/                 # GlobalExceptionHandler (@RestControllerAdvice), ApiError (record DTO)
 ├── model/                     # Customer, Order, OrderItem, Product, User, CustomerStats
@@ -313,8 +317,10 @@ src/main/java/com/apexflow/
 
 ### 2. Avvia il server backend:
 ```bash
+export APEXFLOW_JWT_SECRET="$(openssl rand -base64 48)"
 ./mvnw spring-boot:run
 ```
+`APEXFLOW_JWT_SECRET` è obbligatoria (almeno 32 byte): senza, l'avvio fallisce. I test usano un segreto fisso impostato in `pom.xml`.
 L'API REST sarà accessibile su `http://localhost:8080/api` (e `http://localhost:8080/` per l'health check).
 
 ### 3. Collega il Frontend Angular (`dashboard-tesi`):

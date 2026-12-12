@@ -5,9 +5,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.*;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class SecurityConfigTest {
@@ -18,7 +20,7 @@ public class SecurityConfigTest {
     private final RestTemplate restTemplate = new RestTemplate(new JdkClientHttpRequestFactory());
 
     @Test
-    void testCorsHeadersAndPermitAll() {
+    void preflightCorsConsentito() {
         HttpHeaders headers = new HttpHeaders();
         headers.set("Origin", "http://localhost:4200");
         headers.set("Access-Control-Request-Method", "GET");
@@ -34,6 +36,18 @@ public class SecurityConfigTest {
         assertThat(response.getStatusCode()).isIn(HttpStatus.OK, HttpStatus.NO_CONTENT);
         assertThat(response.getHeaders().getAccessControlAllowOrigin()).contains("http://localhost:4200");
         assertThat(response.getHeaders().getAccessControlExposeHeaders()).contains("X-Total-Count");
+    }
+
+    @Test
+    void preflightDaOrigineSconosciutaRifiutato() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Origin", "https://sito-sconosciuto.example");
+        headers.set("Access-Control-Request-Method", "GET");
+        HttpEntity<String> entity = new HttpEntity<>(null, headers);
+
+        assertThatThrownBy(() -> restTemplate.exchange(
+                "http://localhost:" + port + "/api/products", HttpMethod.OPTIONS, entity, String.class))
+                .isInstanceOf(HttpClientErrorException.Forbidden.class);
     }
 
     @Test

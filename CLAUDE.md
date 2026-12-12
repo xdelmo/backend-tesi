@@ -22,6 +22,7 @@ Defaults in `application.properties`:
 - `spring.datasource.password=${SPRING_DATASOURCE_PASSWORD:admin}`
 - `server.port=${PORT:8080}`
 - `spring.mvc.problemdetails.enabled=true`
+- `spring.jpa.hibernate.ddl-auto=validate`: lo schema lo creano le migrazioni Flyway in `src/main/resources/db/migration/` (baseline alla versione 1 sui DB già esistenti). Ogni modifica a un'entità richiede una nuova migrazione `V<n>__*.sql`.
 
 ## Architecture & Conventions (Conforme a `springboot-patterns`)
 
@@ -57,12 +58,15 @@ Layered architecture under `com.apexflow`:
 ### 5. Dominio & Relazioni
 - Gli ID entità sono `String` (es. generati a 16 caratteri per `Customer`, prefissati `ORD-` per `Order`, `PROD-` per `Product`). Solo `User` e `OrderItem` usano ID numerici auto-incrementali `Long`.
 - `Customer`: include `subscriptionEndDate` (`LocalDate`) e `@Transient List<CustomerStats> customerStats` per embedding (`_embed=customerStats`).
-- `User`: include `@CreationTimestamp createdAt` e `@UpdateTimestamp updatedAt`.
+- `User`: include `@CreationTimestamp createdAt` e `@UpdateTimestamp updatedAt`. `password` è in BCrypt e `@JsonProperty(access = WRITE_ONLY)`: mai nelle risposte; `UserService` la codifica e normalizza l'email (trim + minuscole).
+- Login: `POST /api/auth/login` (`AuthController` → `AuthService`) restituisce `LoginResponse(token, expiresAt, user)`; JWT HS256 firmato con `apexflow.jwt.secret` (`APEXFLOW_JWT_SECRET`, obbligatoria, ≥ 32 byte; nei test arriva da surefire in `pom.xml`), claim `sub`=id, `email`, `role`.
 - `Order` e `OrderItem`: associazione bidirezionale JPA (Cascade `ALL`, `orphanRemoval = true`). `OrderItem.order` è annotato con `@JsonIgnore`, `@ToString.Exclude` e `@EqualsAndHashCode.Exclude` per evitare cicli di serializzazione e ricorsione. `Order` include anche `@Transient Customer customer` per espansione genitore (`_expand=customer`), risolto con singola query batch `findAllById` in `OrderService` per eliminare N+1 query.
 - Transazione creazione ordine: `OrderService.createOrder` salva l'ordine e se contiene prodotti di tipo abbonamento (*Mensile* o *Annuale*), estende atomicamente `subscriptionEndDate` del cliente, imposta lo stato ad `"Attivo"` e crea/aggiorna il record aggregato in `CustomerStats`.
 
 ### 6. Sicurezza, CORS e Middleware
-- `SecurityConfig`: CSRF disabilitato, endpoint `/api/**` accessibili per compatibilità con il token frontend. CORS configurato globalmente esponendo `X-Total-Count` e `Authorization`.
+- `SecurityConfig`: OAuth2 Resource Server con JWT HS256, sessione `STATELESS`, claim `role` → `ROLE_ADMIN`/`ROLE_USER`, `@EnableMethodSecurity`. Pubblici solo `POST /api/auth/login`, `GET /`, `OPTIONS /**`, `/error`. `GET`/`POST /api/users` e `DELETE /api/users/{id}` solo `ADMIN`; `GET`/`PATCH /api/users/{id}` con `@PreAuthorize` proprietario o `ADMIN`; il resto autenticato. CSRF disabilitato (token in header). CORS da `apexflow.cors.allowed-origins` (`APEXFLOW_CORS_ORIGINS`), espone `X-Total-Count` e `Authorization`.
+- `UserService`: `OperazioneVietataException` (403) se un non-admin cambia `role` o se si cambia role/email/password o si elimina un account demo (`apexflow.demo.protected-emails`). Email duplicata → `DataIntegrityViolationException` → 409.
+- Test: i controller test esistenti usano `@WithMockUser(roles = "ADMIN")` a livello di classe; i permessi si provano in `AuthorizationTest` con `jwt()` e con token veri (scaduto, firmato male).
 - `RequestLoggingFilter`: `OncePerRequestFilter` per il tracciamento strutturato con SLF4J della latenza (`durationMs`), metodo, URI e codice HTTP di risposta.
 
 ## Deployment

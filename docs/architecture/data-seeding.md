@@ -2,6 +2,8 @@
 
 Documentazione del meccanismo di popolamento iniziale e ripristino del database per l'ambiente di sviluppo e produzione su Render.
 
+Il seeding parte dopo le migrazioni Flyway: trova le tabelle già create (vedi [Migrazioni dello schema](migrations.md)) e riempie solo quelle vuote.
+
 ---
 
 ## 1. Origine dei Dati e Sincronizzazione con il Frontend
@@ -18,6 +20,8 @@ Contiene:
 - **2 Utenti**:
   - `admin@demo.com` / `password` (Ruolo `admin`)
   - `user@demo.com` / `password` (Ruolo `user`)
+
+  Nel JSON le password sono in chiaro; `DataInitializer` le codifica in BCrypt prima di salvarle.
 
 ---
 
